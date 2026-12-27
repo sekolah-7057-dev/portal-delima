@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Portal DELIMa</title>
+  <meta name="apple-mobile-web-app-title" content="Portal DELIMa">
+  <meta name="theme-color" content="#12366f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <style>
+    :root { color-scheme: light dark; --latar: #f1f5f9; --kad: #fff; --dakwat: #14284b; --lembut: #51617a; --garis: #c3cedb; }
+    @media (prefers-color-scheme: dark) {
+      :root { --latar: #0d1626; --kad: #17243a; --dakwat: #eaf0f8; --lembut: #a9b8cc; --garis: #30415c; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--latar); color: var(--dakwat); font: 400 1.0625rem/1.5 "Segoe UI", Roboto, -apple-system, Arial, sans-serif; }
+    main { width: min(100% - 2rem, 30rem); margin: 0 auto; padding: 2rem 0; }
+    header { text-align: center; }
+    header img { width: 8rem; height: 8rem; }
+    h1 { margin: .75rem 0 0; font-size: 1.6rem; line-height: 1.2; }
+    header p { margin: .25rem 0 1.5rem; color: var(--lembut); }
+    .langkah { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+    .langkah li { display: grid; grid-template-columns: 2.25rem 1fr; gap: .9rem; align-items: center; padding: 1rem; border: 1px solid var(--garis); border-radius: .75rem; background: var(--kad); }
+    .no { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: #f7d64a; color: #14284b; font-size: 1.2rem; font-weight: 700; }
+    .langkah p { margin: 0; }
+    .salin { width: 100%; min-height: 3.5rem; border: 0; border-radius: .6rem; background: #1f5fae; color: #fff; font: inherit; font-size: 1.15rem; font-weight: 600; cursor: pointer; }
+    .salin:hover { filter: brightness(1.1); }
+    h2 { margin: 2rem 0 .75rem; font-size: 1.15rem; }
+    a.salin { display: grid; place-items: center; text-align: center; text-decoration: none; }
+    details .salin { min-height: 2.75rem; margin-top: .3rem; font-size: 1rem; }
+    details li { margin-top: .4rem; }
+    details p { margin: .6rem 0 0; }
+    button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #4b93ea; outline-offset: 2px; }
+    .nota { margin: 1rem 0 0; color: var(--lembut); }
+    details { margin-top: 1.5rem; padding: .85rem 1.1rem; border: 1px solid var(--garis); border-radius: .75rem; background: var(--kad); }
+    summary { font-weight: 600; cursor: pointer; }
+    ol { margin: .5rem 0 0; padding-left: 1.4rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="ikon-192.png" alt="">
+      <h1>Portal DELIMa</h1>
+      <p>SK Kimanis, Papar</p>
+    </header>
+
+    <div id="isi"></div>
+  </main>
+
+  <!-- Hanya satu daripada templat ini dipaparkan, mengikut peranti -->
+  <template id="t-telefon">
+    <a class="salin" data-buka>Buka Portal</a>
+    <h2>Letak ikon pada telefon</h2>
+    <ol class="langkah" id="pasang"></ol>
+  </template>
+
+  <template id="t-komputer">
+    <a class="salin" data-buka>Buka Portal</a>
+    <details>
+      <summary>Guru: pasang ikon pada komputer sekolah (Windows)</summary>
+      <ol>
+        <li><a class="salin" href="pasang-ikon-windows.zip" download>Muat turun pemasang</a></li>
+        <li>Klik kanan fail zip itu, pilih <b>Extract All</b>.</li>
+        <li>Klik dua kali <b>Pasang-Ikon-Portal-DELIMa</b>.</li>
+      </ol>
+      <p class="nota">Ikon ini membuka portal dalam Inkognito, supaya akaun murid tidak kekal pada komputer yang dikongsi.</p>
+    </details>
+  </template>
+
+  <template id="t-chromebook">
+    <a class="salin" data-buka>Buka Portal</a>
+    <p class="nota">Chromebook dikongsi? Pilih <b>Semak imbas sebagai Tetamu</b> pada skrin log masuk dahulu. Akaun kamu akan hilang apabila keluar daripada mod Tetamu.</p>
+  </template>
+
+  <script>
+    // TETAPAN: tampal pautan Web App portal (berakhir dengan /exec) di sini.
+    var URL_PORTAL = 'https://script.google.com/a/macros/moe-dl.edu.my/s/AKfycbz8tdZNPfkG8lL23kIxQdSdCuqMWVuvCID4F1-7w4Y9ipkYSiOCJn_62AhmQo-Jwoht/exec';
+
+    var ua = navigator.userAgent;
+    var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var android = /Android/.test(ua);
+    var sedia = /^https:\/\//.test(URL_PORTAL);
+
+    // Ikon pada skrin utama membawa ?buka=1, jadi ia terus ke portal. Lawatan pertama memaparkan
+    // halaman ini, dan alamatnya ditukar supaya ikon yang dibuat daripadanya turut membawa ?buka=1.
+    if ((ios || android) && sedia) {
+      if (/[?&]buka=1/.test(location.search)) location.replace(URL_PORTAL);
+      else history.replaceState(null, '', '?buka=1');
+    }
+
+    var isi = document.getElementById('isi');
+    var templat = ios || android ? 't-telefon' : /CrOS/.test(ua) ? 't-chromebook' : 't-komputer';
+    isi.appendChild(document.getElementById(templat).content.cloneNode(true));
+
+    if (templat === 't-telefon') {
+      var langkah = ios
+        ? ['Tekan butang <b>Kongsi</b>', 'Pilih <b>Tambah ke Skrin Utama</b>', 'Tekan <b>Tambah</b>']
+        : ['Tekan <b>\u22ee</b> di penjuru atas Chrome', 'Pilih <b>Tambah pada skrin utama</b>', 'Pilih <b>Buat pintasan</b> atau <b>Tambah</b>'];
+      // Kandungan tetap, bukan input pengguna, jadi innerHTML selamat di sini.
+      document.getElementById('pasang').innerHTML = langkah.map(function (t, i) {
+        return '<li><span class="no">' + (i + 1) + '</span><p>' + t + '</p></li>';
+      }).join('');
+    }
+
+    var buka = isi.querySelector('[data-buka]');
+    if (buka && sedia) buka.href = URL_PORTAL;
+
+    if (!sedia) {
+      var amaran = document.createElement('p');
+      amaran.id = 'amaran';
+      amaran.textContent = 'Pautan portal belum ditetapkan. Sila beritahu guru kamu.';
+      isi.prepend(amaran);
+    }
+  </script>
+</body>
+</html>
